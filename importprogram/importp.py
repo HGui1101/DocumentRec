@@ -75,18 +75,96 @@ def select_multiple_folders():
     return file_list
 
 
+import tkinter as tk
+from tkinter import messagebox
+
+
+def send_info(title="信息",prompt="请输入报告信息："):
+    """
+    极简弹窗：仅用于获取用户填写的报错信息
+    :param prompt: 输入提示文字
+    """
+    # 创建弹窗窗口
+    win = tk.Tk()
+    win.title(title)
+    win.geometry("400x200")  # 固定大小：宽400，高200
+
+    label = tk.Label(win, text=prompt, font=("Arial", 12))
+    label.pack(pady=10)
+
+    def cancel():
+        win.destroy()
+
+    btn_frame = tk.Frame(win)
+    btn_frame.pack(pady=40)
+    tk.Button(btn_frame, text="取消", command=cancel,width=10).grid(row=0, column=1, padx=20)
+
+    win.mainloop()
+
+
+
+def add_multiple_folders(new_folders):
+    # 读取所有行到列表
+    current_dir = os.getcwd()
+    print("当前工作目录:", current_dir)
+    if new_folders:
+        lines=[]
+        try:
+         with open(".list", "r", encoding="utf-8") as f:
+            content = f.read().strip()  # 读取并去除首尾空白
+            # 拆分后还原类型（数字转int，字符串保留）
+            for item in content.split("\n"):
+                lines.append(item)  # 保留字符串
+            print(f"读取的目录")
+            for line in lines:
+              print(f"{line}\n")
+        except FileNotFoundError:#自动生成文件在脚本存在的文件夹下（暂定）
+            with open(".list", "x", encoding="utf-8") as f:
+                pass
+
+        for foler in new_folders:
+            if foler not in lines:
+                lines.append(foler)
+
+        with open('.list', 'w', encoding='utf-8') as file:
+           file.write("\n".join(map(str, lines)))
+
+    with open('.list', 'r', encoding='utf-8') as file:
+     lines = file.readlines()
+     print(f"添加后的目录")
+     for line in lines:
+      print(f"{line}")
+     send_info(prompt=f"添加后共有{len(lines)}个文件待处理")
+
+def read_addedfolders(filename=".list"):
+    try:
+        lines=[]
+        with open(filename, "r", encoding="utf-8") as f:
+            content = f.read().strip()  # 读取并去除首尾空白
+            # 拆分后还原类型（数字转int，字符串保留）
+            for item in content.split("\n"):
+                lines.append(item)  # 保留字符串
+        print(f"读取的目录")
+        for line in lines:
+            print(f"{line}\n")
+    except FileNotFoundError:
+        current_dir = os.getcwd()
+        print("在", current_dir,"下未找到名为", filename,"的文件")
 
 if __name__ == "__main__":
     # 调用函数选择文件夹
-    selected_folders = select_multiple_folders()
-    print(selected_folders)
-    # 处理返回的结果
-    if selected_folders:
-        print("你选择的文件夹列表：")
-        for folder in selected_folders:
-            print(f"{folder}")
+    folers = select_multiple_folders()
+    add_multiple_folders(folers)
 
-        print(f"\n开始处理这些文件夹...")
-        # 在这里添加你的文件夹处理逻辑
-    else:
-        print("未选择任何文件夹或已取消操作")
+    # selected_folders = select_multiple_folders()
+    # print(selected_folders)
+    # # 处理返回的结果
+    # if selected_folders:
+    #     print("你选择的文件夹列表：")
+    #     for folder in selected_folders:
+    #         print(f"{folder}")
+    #
+    #     print(f"\n开始处理这些文件夹...")
+    #     # 在这里添加你的文件夹处理逻辑
+    # else:
+    #     print("未选择任何文件夹或已取消操作")
